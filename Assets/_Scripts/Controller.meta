@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+<<<<<<< HEAD
+<<<<<<<< HEAD:Assets/_Scripts/Controller.meta
+guid: 5de178f34783fe748b73a71c35625350
+folderAsset: yes
+DefaultImporter:
+========
+guid: 730eab51c75f1434688dafb5cdc7389a
+PrefabImporter:
+>>>>>>>> lobby:Assets/_Scripts/Core Map 2 Players.prefab.meta
+=======
+guid: 8356633f9550a5c448ba879d8009c723
+folderAsset: yes
+DefaultImporter:
+>>>>>>> lobby
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
