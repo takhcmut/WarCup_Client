@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46a14dcc25c7cbe48a23c830d440db71, type: 3}
   m_Name: Base URL
   m_EditorClassIdentifier: 
-  url: http://54.95.135.97:8080/api/v1
+  url: http://192.168.2.10:8080/api/v1

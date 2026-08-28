@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62f625fb7d90c4249944cbcb17a7334b, type: 3}
   m_Name: Socket Server
   m_EditorClassIdentifier: 
-  prefixUrl: 54.95.135.97
+  prefixUrl: 192.168.2.10
   suffixUrl: 8386

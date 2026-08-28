@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d65a436431ac45f49acd9b3af0a4e45e, type: 3}
+  m_Name: Arrow
+  m_EditorClassIdentifier: 
+  _Speed: 100
+  _Range: 10
+  _ProjectilePrefab: {fileID: 7135798416845705329, guid: 8ba40d0ff4fb41346a09fc54e78913b0, type: 3}
+  _ImpactEffectPrefab: {fileID: 5024009746357069194, guid: ec3f674830402cc45bce805cf6493db7, type: 3}
