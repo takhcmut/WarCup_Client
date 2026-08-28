@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e25afd4521eca74fba943a0e26f94cb, type: 3}
+  m_Name: TowerInfo
+  m_EditorClassIdentifier: 
+  SkillTriggerPoint: 0.1
+  NormalAttackTriggerPoint: 0.1
+  SkillAnimationDuration: 0
+  NormalAttack: {fileID: 11400000, guid: 07219b0aa67db0246925509505b0dec9, type: 2}
+  Skill: {fileID: 11400000, guid: b90b70d51c7746b489a460c5e7d1da42, type: 2}
