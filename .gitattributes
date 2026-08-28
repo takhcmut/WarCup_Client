@@ -1,0 +1,13 @@
+# Unity-specific files
+*.unity merge=unityyamlmerge
+*.prefab merge=unityyamlmerge
+*.asset merge=unityyamlmerge
+*.meta merge=unityyamlmerge
+*.mat merge=unityyamlmerge
+*.anim merge=unityyamlmerge
+*.controller merge=unityyamlmerge
+*.overrideController merge=unityyamlmerge
+*.preset merge=unityyamlmerge
+*.scenemanager merge=unityyamlmerge
+*.navmeshsettings merge=unityyamlmerge
+*.terrainlayer merge=unityyamlmerge
