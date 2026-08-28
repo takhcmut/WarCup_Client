@@ -8,7 +8,7 @@ public class SocketLobbyResponse
     public List<SocketPlayerLobbyResponse> Players { get; set; }
     
     //2 bytes from player numbers
-    private static readonly int MinimumRequireByte = 4; 
+    private static readonly int MinimumRequireByte = 2; 
     
     public static SocketLobbyResponse Deserialize(byte[] data)
     {
@@ -20,7 +20,7 @@ public class SocketLobbyResponse
         using (var ms = new MemoryStream(data))
         using (var reader = new BinaryReader(ms, Encoding.UTF8))
         {
-            int playerNumbers = IPAddress.NetworkToHostOrder(reader.ReadInt16());
+            short playerNumbers = IPAddress.NetworkToHostOrder(reader.ReadInt16());
 
             int playerMinimumRequireByte = SocketPlayerLobbyResponse.MinimumRequireByte;
             

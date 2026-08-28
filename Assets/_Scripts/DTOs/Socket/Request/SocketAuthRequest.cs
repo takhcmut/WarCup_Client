@@ -15,7 +15,6 @@ public class SocketAuthRequest
         using (var ms = new MemoryStream())
         using (var writer = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true))
         {
-                 
             writer.Write(IPAddress.HostToNetworkOrder(tokenBytes.Length));
             writer.Write(tokenBytes);
         

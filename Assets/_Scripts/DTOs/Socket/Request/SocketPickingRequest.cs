@@ -9,7 +9,7 @@ public class SocketPickingRequest
     
     public static byte[] Serialize(SocketPickingRequest socketPickingRequest)
     {
-        byte[] championIDBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder((int)socketPickingRequest.ChampionID));
+        byte[] championIDBytes = BitConverter.GetBytes(IPAddress.HostToNetworkOrder(socketPickingRequest.ChampionID));
         
         using (var ms = new MemoryStream())
         using (var writer = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true))
