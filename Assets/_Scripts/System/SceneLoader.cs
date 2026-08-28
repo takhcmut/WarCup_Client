@@ -2,14 +2,22 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using System;
+using System.Threading.Tasks;
 
 public class SceneLoader : MonoBehaviour
 {
-    [SerializeField] private Animator animator;
+    private Animator _animator;
     private void Awake()
     {
-        animator = GetComponent<Animator>();
+        _animator = GetComponent<Animator>();
+
+        if (GlobalAudioManager.Instance != null && 
+            GlobalAudioManager.Instance.CurrentMusicState == BackgroundMusicState.None)
+        {
+            GlobalAudioManager.Instance.PlayMusic(BackgroundMusicState.MainMenu);
+        }
     }
+    
     private void OnEnable()
     {
         SceneEventManager.OnLoadSceneRequested += LoadSceneByName;
@@ -19,24 +27,24 @@ public class SceneLoader : MonoBehaviour
     {
         SceneEventManager.OnLoadSceneRequested -= LoadSceneByName;
     }
+    
     private void LoadSceneByName(string name)
     {
         StartCoroutine(SceneLoad(name));
     }
+    
     private IEnumerator SceneLoad(string value)
     {
-        animator.SetTrigger("Start");
+        _animator.SetTrigger("Start");
+        
         AsyncOperation operation = SceneManager.LoadSceneAsync(value);
         operation.allowSceneActivation = false;
 
         while (!operation.isDone)
         {
-            float progress = Mathf.Clamp01(operation.progress / 0.9f);
-
-
             if (operation.progress >= 0.9f)
             {
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(2f);
                 operation.allowSceneActivation = true;
             }
 
@@ -48,9 +56,20 @@ public static class SceneEventManager
 {
     public static event Action<string> OnLoadSceneRequested;
 
-    public static void RequestSceneLoad(string sceneName)
+    public static Task RequestSceneLoad(string sceneName)
     {
         OnLoadSceneRequested?.Invoke(sceneName);
+        
+        var tcs = new TaskCompletionSource<bool>();
+        
+        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(sceneName);
+        
+        asyncLoad.completed += (operation) =>
+        {
+            tcs.SetResult(true);
+        };
+        
+        return tcs.Task;
     }
 }
 

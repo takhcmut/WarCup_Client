@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -15,20 +16,16 @@ public class HttpRoomService : MonoBehaviour
     [SerializeField] private DynamicURL changeHostEndpointSuffix;
     
     private HttpApiManager _httpApiManager;
-
-    public event Action<HttpRoomResponse> OnCreateSuccess;
-    public event Action<string> OnCreateFailed;
-    public event Action<string> OnListAllFailed;
     
+    public event Action<string> OnCreateFailed;
+    public event Action OnListAllSuccess;
+    public event Action<string> OnListAllFailed;
     public event Action<HttpRoomResponse> OnGetDetailsSuccess;
     public event Action<string> OnGetDetailsFailed;
-    
-    public event Action<HttpRoomResponse> OnJoinSuccess; 
     public event Action<string> OnJoinFailed;
-    
     public event Action OnLeaveSuccess;
     public event Action<string> OnLeaveFailed;
-    
+    public event Action<string> OnChangeHostFailed;
     public event Action<string> OnStartFailed;
     
     void Awake()
@@ -41,16 +38,14 @@ public class HttpRoomService : MonoBehaviour
         await _httpApiManager.SendHttpRequest<HttpCreateRoomRequest, HttpRoomResponse>(
             createAndListAllEndpointSuffix.URL,
             "POST",
-            async (response) =>
+            (response) =>
             {
                 string dataJson = JsonConvert.SerializeObject(response.Data);
                 HttpRoomResponse room = JsonConvert.DeserializeObject<HttpRoomResponse>(dataJson);
                 
-                await SocketApiManager.Instance.SocketAuthService.ConnectAndSendSocketAuthRequest(
-                    PlayerInformationManager.Instance.PlayerAuthInformation.Token,
+                SocketApiManager.Instance.SocketAuthService.ConnectAndSendSocketAuthRequest(
+                    PlayerInformationManager.Instance.AuthInformationManager.PlayerAuthInformation.Token,
                     room.Id);
-                
-                OnCreateSuccess?.Invoke(room);
             },
             (error) => OnCreateFailed?.Invoke(error),
             request,
@@ -58,25 +53,27 @@ public class HttpRoomService : MonoBehaviour
         );
     }
     
-    public Task<List<HttpRoomResponse>> ListAllRooms(CancellationToken cancellationToken)
+    public async Task<List<HttpRoomResponse>> ListAllRooms(CancellationToken cancellationToken)
     {
         var tcs = new TaskCompletionSource<List<HttpRoomResponse>>();
         
         if (cancellationToken.IsCancellationRequested)
         {
             tcs.SetCanceled();
-            return tcs.Task;
+            return await tcs.Task;
         }
         
         cancellationToken.Register(() => tcs.TrySetCanceled());
         
-         _httpApiManager.SendHttpRequest<object, HttpRoomResponse>(
+         await _httpApiManager.SendHttpRequest<object, HttpRoomResponse>(
             createAndListAllEndpointSuffix.URL,
             "GET",
             (response) =>
             {
                 string dataJson = JsonConvert.SerializeObject(response.Data);
                 var rooms = JsonConvert.DeserializeObject<List<HttpRoomResponse>>(dataJson);
+                
+                OnListAllSuccess?.Invoke();
                 tcs.SetResult(rooms);
             },
             (error) =>
@@ -88,11 +85,13 @@ public class HttpRoomService : MonoBehaviour
             true
         );
          
-        return tcs.Task;
+        return await tcs.Task;
     }
 
     public async void GetRoomDetails(string id)
     {
+        var tcs = new TaskCompletionSource<HttpRoomResponse>();
+        
         await _httpApiManager.SendHttpRequest<object, HttpRoomResponse>(
             $"{getDetailsEndpointSuffix.PrefixUrl}/{id}",
             "GET",
@@ -103,31 +102,30 @@ public class HttpRoomService : MonoBehaviour
         );
     }
     
-    public Task<HttpRoomResponse> JoinRoom(HttpJoinRoomRequest request, string id, CancellationToken cancellationToken)
+    public async Task JoinRoom(HttpJoinRoomRequest request, string id, CancellationToken cancellationToken)
     {
         var tcs = new TaskCompletionSource<HttpRoomResponse>();
 
         if (cancellationToken.IsCancellationRequested)
         {
             tcs.SetCanceled();
-            return tcs.Task;
+            return;
         }
         
         cancellationToken.Register(() => tcs.TrySetCanceled());
         
-        _httpApiManager.SendHttpRequest<HttpJoinRoomRequest, HttpRoomResponse>(
+        await _httpApiManager.SendHttpRequest<HttpJoinRoomRequest, HttpRoomResponse>(
             $"{joinEndpointSuffix.PrefixUrl}/{id}{joinEndpointSuffix.SuffixUrl}",
             "POST",
-            async (response) =>
+            (response) =>
             {
                 string dataJson = JsonConvert.SerializeObject(response.Data);
                 HttpRoomResponse room = JsonConvert.DeserializeObject<HttpRoomResponse>(dataJson);
                 
-                await SocketApiManager.Instance.SocketAuthService.ConnectAndSendSocketAuthRequest(
-                    PlayerInformationManager.Instance.PlayerAuthInformation.Token,
+                SocketApiManager.Instance.SocketAuthService.ConnectAndSendSocketAuthRequest(
+                    PlayerInformationManager.Instance.AuthInformationManager.PlayerAuthInformation.Token,
                     room.Id);
                 
-                OnJoinSuccess?.Invoke(response);
                 tcs.SetResult(response);
             },
             (error) =>
@@ -138,8 +136,6 @@ public class HttpRoomService : MonoBehaviour
             request,
             true
         );
-        
-        return tcs.Task;
     }
 
     public async void LeaveRoom(string id)
@@ -149,6 +145,7 @@ public class HttpRoomService : MonoBehaviour
             "POST",
             (response) =>
             {
+                Debug.Log("Leave room failed");
                 SocketApiManager.Instance.Disconnect();
                 OnLeaveSuccess?.Invoke();
             },
@@ -163,11 +160,8 @@ public class HttpRoomService : MonoBehaviour
         await _httpApiManager.SendHttpRequest<object, HttpRoomResponse>(
             $"{startEndpointSuffix.PrefixUrl}/{id}{startEndpointSuffix.SuffixUrl}",
             "POST",
-            (response) =>
-            {
-                SceneEventManager.RequestSceneLoad("Lobby");
-            },
-            (error) => OnStartFailed?.Invoke(error),
+            (response) => {},
+            (error) =>  OnStartFailed?.Invoke(error),
             null,
             true
         );
@@ -179,7 +173,7 @@ public class HttpRoomService : MonoBehaviour
             $"{changeHostEndpointSuffix.PrefixUrl}/{id}{changeHostEndpointSuffix.SuffixUrl}",
             "POST",
             (response) => {},
-            (error) => {},
+            (error) => OnChangeHostFailed?.Invoke(error),
             request,
             true
         );

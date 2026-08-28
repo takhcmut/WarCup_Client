@@ -1,11 +1,12 @@
 ﻿using System;
+using System.Reflection;
 using UnityEngine;
 
 public class SocketRoomService : MonoBehaviour
 {
     private SocketApiManager _socketApiManager;
     
-    public event Action OnRoomMessageReceivedSuccess;
+    public event Action<string> OnRoomMessageReceivedSuccess;
     public event Action<string> OnRoomMessageReceivedFailed;
     
     void Awake()
@@ -33,7 +34,7 @@ public class SocketRoomService : MonoBehaviour
     {
         try
         {
-            SocketCasualResponse response = SocketCasualResponse.Deserialize(messageData);
+            SocketRoomMessageResponse response = SocketRoomMessageResponse.Deserialize(messageData);
 
             if (response == null)
             {
@@ -41,7 +42,7 @@ public class SocketRoomService : MonoBehaviour
                 return;
             }
             
-            OnRoomMessageReceivedSuccess?.Invoke();
+            OnRoomMessageReceivedSuccess?.Invoke(response.RoomID);
         }
         catch (Exception e)
         {

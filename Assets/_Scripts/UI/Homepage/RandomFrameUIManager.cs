@@ -32,29 +32,43 @@ public class RandomFrameUIManager : MonoBehaviour
     private readonly string _inQueueButtonText = "Leave Queue";
     private CancellationTokenSource _cancellationTokenSource;
 
-    void Start()
+    void OnEnable()
     {
         findRandomButton.onClick.AddListener(OnFindRandomMatchClicked);
         backButton.onClick.AddListener(OnBackButtonClicked);
         
         if (HttpApiManager.Instance != null)
         {
-            HttpApiManager.Instance.HttpRoomService.OnJoinSuccess += OnJoinHttpRoomSuccess;
-            HttpApiManager.Instance.HttpRoomService.OnJoinFailed += OnJoinRandomHttpRoomFailed;
-            HttpApiManager.Instance.HttpRoomService.OnListAllFailed += OnListAllHttpRoomsFailed;
+            HttpApiManager.Instance.HttpRoomService.OnJoinFailed += OnJoinRandomFailed;
+            HttpApiManager.Instance.HttpRoomService.OnListAllFailed += OnJoinRandomFailed;
         }
+        
+        if (SocketApiManager.Instance != null)
+        {
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthSuccess += OnJoinRandomSuccess;
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthFailed += OnJoinRandomFailed;
+        }
+        
+        EnableUI();
     }
 
-    void OnDestroy()
+    void OnDisable()
     {
+        _isSearching = false;
+        
         findRandomButton.onClick.RemoveAllListeners();
         backButton.onClick.RemoveAllListeners();
         
         if (HttpApiManager.Instance != null)
         {
-            HttpApiManager.Instance.HttpRoomService.OnJoinSuccess -= OnJoinHttpRoomSuccess;
-            HttpApiManager.Instance.HttpRoomService.OnJoinFailed -= OnJoinRandomHttpRoomFailed;
-            HttpApiManager.Instance.HttpRoomService.OnListAllFailed -= OnListAllHttpRoomsFailed;
+            HttpApiManager.Instance.HttpRoomService.OnJoinFailed -= OnJoinRandomFailed;
+            HttpApiManager.Instance.HttpRoomService.OnListAllFailed -= OnJoinRandomFailed;
+        }
+        
+        if (SocketApiManager.Instance != null)
+        {
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthSuccess -= OnJoinRandomSuccess;
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthFailed -= OnJoinRandomFailed;
         }
     }
     
@@ -64,6 +78,8 @@ public class RandomFrameUIManager : MonoBehaviour
 
         if (_isSearching)
         {
+            DisableBackButton();
+            
             UpdateUI(_isSearching);
             _cancellationTokenSource = new CancellationTokenSource();
             _ = FindAndJoinSuitableRoomAsync(_cancellationTokenSource.Token);
@@ -82,46 +98,52 @@ public class RandomFrameUIManager : MonoBehaviour
 
             _cancellationTokenSource = null;
             UpdateUI(_isSearching);
+            
+            EnableUI();
         }
     }
     
     private async Task FindAndJoinSuitableRoomAsync(CancellationToken cancellationToken)
     {
-       try
-       {
+        try
+        {
             while (!cancellationToken.IsCancellationRequested)
             {
                 var rooms = await HttpApiManager.Instance.HttpRoomService.ListAllRooms(cancellationToken);
-                
-                var suitableRoom = rooms.FirstOrDefault(room => 
+
+                var suitableRoom = rooms.FirstOrDefault(room =>
                     room.Players.Count < room.MaxPlayers &&
                     room.RoomVisibility == RoomVisibility.PUBLIC &&
                     room.RoomStatus == RoomStatus.WAITING);
-                
+
                 if (suitableRoom != null)
                 {
-                    await HttpApiManager.Instance.HttpRoomService.JoinRoom(new HttpJoinRoomRequest(), suitableRoom.Id, cancellationToken);
-                    return; 
+                    DisableUI();
+                    await HttpApiManager.Instance.HttpRoomService.JoinRoom(new HttpJoinRoomRequest(), suitableRoom.Id,
+                        cancellationToken);
+                    return;
                 }
-                
+
                 await Task.Delay(2000, cancellationToken);
             }
-       }
-       catch (OperationCanceledException) {}
-       catch (Exception ex)
-       { 
+        }
+        catch (OperationCanceledException) {}
+        catch (Exception ex)
+        { 
            notificationPopupCanvas.ShowPopUp(ex.Message);
            _isSearching = false;
            UpdateUI(_isSearching);
-       }
-       finally
-       {
+           
+           EnableUI();
+        }
+        finally
+        {
             if (_cancellationTokenSource != null)
             {
                 _cancellationTokenSource.Dispose();
                 _cancellationTokenSource = null;
             }
-       }
+        }
     }
 
     private void UpdateUI(bool isSearching)
@@ -138,25 +160,45 @@ public class RandomFrameUIManager : MonoBehaviour
         }
     }
     
-    private void OnJoinRandomHttpRoomFailed(string message)
+    private void OnJoinRandomFailed(string message)
     {
         notificationPopupCanvas.ShowPopUp(message);
-    }
-
-    private void OnListAllHttpRoomsFailed(string message)
-    {
-        notificationPopupCanvas.ShowPopUp(message);
+        EnableUI();
     }
     
     private void OnBackButtonClicked()
     {
+        DisableUI();
+        
         mainFrame.SetActive(true);
         gameObject.SetActive(false);
     }
     
-    private void OnJoinHttpRoomSuccess(HttpRoomResponse response)
+    private void OnJoinRandomSuccess()
     {
+        DisableUI();
+        
+        displayText.text = _prepareText;
+        buttonDisplayText.text = _prepareButtonText;
+        
         roomFrameUI.gameObject.SetActive(true);
         gameObject.SetActive(false);
+    }
+    
+    private void DisableUI()
+    {
+        findRandomButton.interactable = false;
+        backButton.interactable = false;
+    }
+
+    private void EnableUI()
+    {
+        findRandomButton.interactable = true;
+        backButton.interactable = true;
+    }
+
+    private void DisableBackButton()
+    {
+        backButton.interactable = false;
     }
 }

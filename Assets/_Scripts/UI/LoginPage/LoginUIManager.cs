@@ -10,12 +10,13 @@ public class LoginUIManager : MonoBehaviour
     [SerializeField] private TMP_InputField usernameInputField;
     [SerializeField] private TMP_InputField passwordInputField;
     [SerializeField] private Button loginButton;
+    [SerializeField] private Button registerButton;
     
     [Header("Popup")]
     [SerializeField] private PopupManager popupCanvas;
 
 
-    void Start()
+    void OnEnable()
     {
         loginButton.onClick.AddListener(OnLoginButtonClicked);
 
@@ -23,6 +24,9 @@ public class LoginUIManager : MonoBehaviour
         {
             HttpApiManager.Instance.HttpAuthService.OnLoginFailed += OnLoginAccountFailed;
         }
+        
+        EnableUI();
+        RemoveInput();
     }
     
     void OnDestroy()
@@ -37,6 +41,8 @@ public class LoginUIManager : MonoBehaviour
     
     void OnLoginButtonClicked()
     {
+        DisableUI();
+        
         string username = usernameInputField.text;
         string password = passwordInputField.text;
 
@@ -53,11 +59,23 @@ public class LoginUIManager : MonoBehaviour
     void OnLoginAccountFailed(string message)
     {
         popupCanvas.ShowPopUp(message);
+        EnableUI();
     }
 
     private void RemoveInput()
     {
-        usernameInputField.text = "";
         passwordInputField.text = "";
+    }
+
+    private void DisableUI()
+    {
+        loginButton.interactable = false;
+        registerButton.interactable = false;
+    }
+
+    private void EnableUI()
+    {
+        loginButton.interactable = true;
+        registerButton.interactable = true;
     }
 }

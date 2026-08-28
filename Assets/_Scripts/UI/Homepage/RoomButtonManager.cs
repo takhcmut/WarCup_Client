@@ -18,6 +18,8 @@ public class RoomButtonManager : MonoBehaviour
     private TMP_Text _roomAmount;
     private RoomVisibility _roomVisibility;
 
+    private event Action _onPasswordPopupClose;
+    
     private void Awake()
     {
         _accessImage = transform.Find("Access").GetComponent<Image>();
@@ -25,10 +27,16 @@ public class RoomButtonManager : MonoBehaviour
         _roomAmount = transform.Find("Player").GetComponent<TMP_Text>();
     }
 
-    void Start()
+    void OnEnable()
     {
         Button button = GetComponent<Button>();
         button.onClick.AddListener(OnRoomButtonClicked);
+    }
+
+    void OnDisable()
+    {
+        Button button = GetComponent<Button>();
+        button.onClick.RemoveAllListeners();
     }
 
     public void SetRoomId(string roomId)
@@ -61,10 +69,11 @@ public class RoomButtonManager : MonoBehaviour
         if (_roomVisibility == RoomVisibility.LOCKED)
         {
             PasswordPopupManager passwordPopupManager = Instantiate(passwordPopup);
-            passwordPopupManager.OnJoinButtonPressed += (password) =>
+            passwordPopupManager.OnJoinButtonPressed += JoinRoom;
+            
+            passwordPopupManager.OnBackPressed += () =>
             {
-                JoinRoom(password);
-                passwordPopup.HidePopUp();
+                _onPasswordPopupClose?.Invoke();
             };
         }
         else
@@ -73,13 +82,18 @@ public class RoomButtonManager : MonoBehaviour
         }
     }
 
-    private void JoinRoom(string password)
+    private async void JoinRoom(string password)
     {
         HttpJoinRoomRequest httpJoinRoomRequest = new HttpJoinRoomRequest()
         {
             Password = password,
         };
         
-        HttpApiManager.Instance.HttpRoomService.JoinRoom(httpJoinRoomRequest, _roomId, CancellationToken.None);
+        await HttpApiManager.Instance.HttpRoomService.JoinRoom(httpJoinRoomRequest, _roomId, CancellationToken.None);
+    }
+    
+    public void SetOnPopupClosedCallback(Action onPasswordPopupClosed)
+    {
+        _onPasswordPopupClose = onPasswordPopupClosed;
     }
 }

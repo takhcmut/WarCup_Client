@@ -5,17 +5,20 @@ public class SocketLobbyService : MonoBehaviour
 {
     private SocketApiManager _socketApiManager;
     
-    public Action<SocketLobbyResponse> OnLobbyInitializeSuccess;
-    public Action<string> OnLobbyInitializeFailed;
+    public event Action<SocketLobbyResponse> OnLobbyInitializeSuccess;
+    public event Action<string> OnLobbyInitializeFailed;
+    public event Action<SocketLobbyStateResponse> OnLobbyStateSuccess;
     
-    public Action<SocketPickingResponse> OnReceivePickingSuccess;
-    public Action<string> OnReceivePickingFailed;
+    public event Action<SocketPickingResponse> OnReceivePickingSuccess;
+    public event Action<string> OnReceivePickingFailed;
+    public event Action<SocketReadyResponse> OnReceiveReadySuccess;
     
-    public Action<SocketReadyResponse> OnReadySuccess;
-    public Action<string> OnReadyFailed;
-
-    public Action<string> OnSendPickingFailed;
-    public Action<string> OnSendReadyFailed;
+    public event Action<string> OnReceiveReadyFailed;
+    public event Action<string> OnSendPickingFailed;
+    public event Action<string> OnSendReadyFailed;
+    public event Action<string> OnSendEntryLobbyFailed; 
+    
+    public event Action OnStartLoadingLobby;
     
     void Awake()
     {
@@ -29,6 +32,7 @@ public class SocketLobbyService : MonoBehaviour
             _socketApiManager.RegisterMessageHandler(MessageType.LobbyMessageResponse, ReceiveLobbyMessageResponse);
             _socketApiManager.RegisterMessageHandler(MessageType.PickResponse, ReceiveSocketPickResponse);
             _socketApiManager.RegisterMessageHandler(MessageType.ReadyResponse, ReceiveSocketReadyResponse);
+            _socketApiManager.RegisterMessageHandler(MessageType.LobbyEntryResponse, ReceiveLobbyEntryResponse);
         }
     }
 
@@ -39,10 +43,11 @@ public class SocketLobbyService : MonoBehaviour
             _socketApiManager.UnregisterMessageHandler(MessageType.LobbyMessageResponse, ReceiveLobbyMessageResponse);
             _socketApiManager.UnregisterMessageHandler(MessageType.PickResponse, ReceiveSocketPickResponse);
             _socketApiManager.UnregisterMessageHandler(MessageType.ReadyResponse, ReceiveSocketReadyResponse);
+            _socketApiManager.UnregisterMessageHandler(MessageType.LobbyEntryResponse, ReceiveLobbyEntryResponse);
         }
     }
     
-    private void ReceiveLobbyMessageResponse(short messageType, byte[] messageData)
+    private async void ReceiveLobbyMessageResponse(short messageType, byte[] messageData)
     {
         try
         {
@@ -50,15 +55,21 @@ public class SocketLobbyService : MonoBehaviour
 
             if (response == null)
             {
+                Debug.Log("Received lobby failed");
                 OnLobbyInitializeFailed?.Invoke("Initialize lobby failed");
                 _socketApiManager.Disconnect();
                 return;
             }
             
+            GlobalAudioManager.Instance.PlayMusic(BackgroundMusicState.Picking);
+            OnStartLoadingLobby?.Invoke();
+            await SceneEventManager.RequestSceneLoad("Lobby");  
             OnLobbyInitializeSuccess?.Invoke(response);
+            SendEntryLobbyRequest();
         }
         catch (Exception e)
         {
+            Debug.Log("Received lobby failed");
             OnLobbyInitializeFailed?.Invoke($"{e.Message}");
             _socketApiManager.Disconnect();
         }
@@ -72,6 +83,7 @@ public class SocketLobbyService : MonoBehaviour
 
             if (response == null)
             {
+                Debug.Log("Received picking failed");
                 OnReceivePickingFailed?.Invoke("Get picking response failed");
                 _socketApiManager.Disconnect();
                 return;
@@ -81,6 +93,7 @@ public class SocketLobbyService : MonoBehaviour
         }
         catch (Exception e)
         {
+            Debug.Log("Received picking failed");
             OnLobbyInitializeFailed?.Invoke($"{e.Message}");
             _socketApiManager.Disconnect();
         }
@@ -94,16 +107,40 @@ public class SocketLobbyService : MonoBehaviour
 
             if (response == null)
             {
-                OnReadyFailed?.Invoke("Get ready response failed");
+                Debug.Log("Received ready failed");
+                OnReceiveReadyFailed?.Invoke("Get ready response failed");
                 _socketApiManager.Disconnect();
                 return;
             }
             
-            OnReadySuccess?.Invoke(response);
+            OnReceiveReadySuccess?.Invoke(response);
         }
         catch (Exception e)
         {
+            Debug.Log("Received ready failed");
             OnLobbyInitializeFailed?.Invoke($"{e.Message}");
+            _socketApiManager.Disconnect();
+        }
+    }
+
+    private void ReceiveLobbyEntryResponse(short messageType, byte[] messageData)
+    {
+        try
+        {
+            SocketLobbyStateResponse response = SocketLobbyStateResponse.Deserialize(messageData);
+
+            if (response == null)
+            {
+                Debug.Log("Received lobby state failed");
+                _socketApiManager.Disconnect();
+                return;
+            }
+            
+            OnLobbyStateSuccess?.Invoke(response);
+        }
+        catch (Exception e)
+        {
+            Debug.Log($"Received lobby state failed. Details: {e.Message}");
             _socketApiManager.Disconnect();
         }
     }
@@ -142,11 +179,29 @@ public class SocketLobbyService : MonoBehaviour
 
         try
         {
-            await _socketApiManager.SendMessage(MessageType.ReadyRequest, null);
+            await _socketApiManager.SendMessage(MessageType.ReadyRequest, Array.Empty<byte>());
         }
         catch (Exception e)
         {
             OnSendReadyFailed?.Invoke($"{e.Message}");
+        }
+    }
+
+    private async void SendEntryLobbyRequest()
+    {
+        if (_socketApiManager == null || !_socketApiManager.IsConnected)
+        {
+            OnSendEntryLobbyFailed?.Invoke("Socket not connected for authentication or not available.");
+            return;
+        }
+
+        try
+        {
+            await _socketApiManager.SendMessage(MessageType.LobbyEntryRequest, Array.Empty<byte>());
+        }
+        catch (Exception e)
+        {
+            OnSendEntryLobbyFailed?.Invoke($"{e.Message}");
         }
     }
 }

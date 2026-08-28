@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public delegate void SocketMessageReceivedHandler(short messageType, byte[] messageData);
 
@@ -47,7 +48,17 @@ public class SocketApiManager : MonoBehaviour
     public SocketAuthService SocketAuthService { get; private set; }
     public SocketRoomService SocketRoomService { get; private set; }
     public SocketLobbyService SocketLobbyService { get; private set; }
-    
+    public SocketLoadMapService SocketLoadMapService { get; private set; }
+    public SocketPositionService SocketPositionService { get; private set; }
+    public SocketTestService SocketTestService { get; private set; }
+    public SocketActionService SocketActionService { get; private set; }
+    public SocketSyncAttributeService SocketSyncAttributeService { get; private set; }
+    public SocketHPService SocketHpService { get; private set; }
+    public SocketIncomeService SocketIncomeService { get; private set; }
+    public SocketRespawnService SocketRespawnService { get; private set; }
+    public SocketMinionService SocketMinionService { get; private set; }
+    public SocketGameStatService SocketGameStatService { get; private set; }
+    public SocketEndGameService SocketEndGameService { get; private set; }
     private void Awake()
     {
         if (Instance == null)
@@ -59,15 +70,26 @@ public class SocketApiManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
-        
+
         InitializeServices();
     }
-    
+
     private void InitializeServices()
     {
         SocketAuthService = GetComponent<SocketAuthService>();
         SocketRoomService = GetComponent<SocketRoomService>();
         SocketLobbyService = GetComponent<SocketLobbyService>();
+        SocketLoadMapService = GetComponent<SocketLoadMapService>();
+        SocketPositionService = GetComponent<SocketPositionService>();
+        SocketTestService = GetComponent<SocketTestService>();
+        SocketActionService = GetComponent<SocketActionService>();
+        SocketSyncAttributeService = GetComponent<SocketSyncAttributeService>();
+        SocketHpService = GetComponent<SocketHPService>();
+        SocketRespawnService = GetComponent<SocketRespawnService>();
+        SocketIncomeService = GetComponent<SocketIncomeService>();
+        SocketMinionService = GetComponent<SocketMinionService>();
+        SocketGameStatService = GetComponent<SocketGameStatService>();
+        SocketEndGameService = GetComponent<SocketEndGameService>();
     }
     
     public async Task Connect()
@@ -94,6 +116,7 @@ public class SocketApiManager : MonoBehaviour
         }
         catch (Exception e)
         {
+            Debug.Log("Connect to socket error");
             OnSocketError?.Invoke($"{e.Message}");
             Disconnect();
         }
@@ -101,7 +124,10 @@ public class SocketApiManager : MonoBehaviour
     
     public void Disconnect()
     {
-        if (!_isConnected) return;
+        if (!_isConnected)
+        {
+            return;
+        }
 
         _isConnected = false;
         _cancellationTokenSource?.Cancel();
@@ -198,19 +224,19 @@ public class SocketApiManager : MonoBehaviour
             {
                 break;
             }
-            catch (SocketException se)
+            catch (SocketException)
             {
-                OnSocketError?.Invoke($"{se.Message}");
                 break;
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                OnSocketError?.Invoke($"{e.Message}");
                 break;
             }
         }
+        
         if (_isConnected)
         {
+            Debug.Log("Socket disconnected, cannot receive message");
             Disconnect();
         }
     }
@@ -248,6 +274,7 @@ public class SocketApiManager : MonoBehaviour
         }
         catch (Exception e)
         {
+            Debug.Log("Send message error");
             OnSocketError?.Invoke($"Send Error: {e.Message}");
             Disconnect();
         }
@@ -293,15 +320,5 @@ public class SocketApiManager : MonoBehaviour
                 }
             }
         }
-    }
-
-    private void OnApplicationQuit()
-    {
-        Disconnect();
-    }
-
-    private void OnDestroy()
-    {
-        Disconnect();
     }
 }

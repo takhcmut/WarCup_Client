@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,8 +36,9 @@ public class RoomFrameUIManager : MonoBehaviour
    [SerializeField] private Button playerLeaveButton;
 
    private string _roomID;
+   private readonly List<Button> _playerCardButtons = new List<Button>();
 
-   void Start()
+   void OnEnable()
    {
       hostStartButton.onClick.AddListener(OnStartButtonClicked);
       hostLeaveButton.onClick.AddListener(OnLeaveButtonClicked);
@@ -45,24 +47,25 @@ public class RoomFrameUIManager : MonoBehaviour
       if (HttpApiManager.Instance != null)
       {
          HttpApiManager.Instance.HttpRoomService.OnGetDetailsSuccess += UpdateRoomUI;
-         
-         HttpApiManager.Instance.HttpRoomService.OnGetDetailsFailed += OnGetRoomDetailsFailed;
          HttpApiManager.Instance.HttpRoomService.OnLeaveSuccess += OnLeaveRoomSuccess;
-         HttpApiManager.Instance.HttpRoomService.OnLeaveFailed += OnLeaveRoomFailed;
-         HttpApiManager.Instance.HttpRoomService.OnStartFailed += OnStartGameFailed;
-
-         HttpApiManager.Instance.HttpRoomService.OnCreateSuccess += OnCreateOrJoinRoomSuccess;
-         HttpApiManager.Instance.HttpRoomService.OnJoinSuccess += OnCreateOrJoinRoomSuccess;
+         
+         HttpApiManager.Instance.HttpRoomService.OnGetDetailsFailed += OnRoomEventFailed;
+         HttpApiManager.Instance.HttpRoomService.OnLeaveFailed += OnRoomEventFailed;
+         HttpApiManager.Instance.HttpRoomService.OnStartFailed += OnRoomEventFailed;
+         HttpApiManager.Instance.HttpRoomService.OnChangeHostFailed += OnRoomEventFailed;
       }
 
       if (SocketApiManager.Instance != null)
       {
          SocketApiManager.Instance.SocketRoomService.OnRoomMessageReceivedSuccess += ResetRoomUI;
-         SocketApiManager.Instance.SocketRoomService.OnRoomMessageReceivedFailed += OnRoomReceivedFailed;
+         SocketApiManager.Instance.SocketRoomService.OnRoomMessageReceivedFailed += OnRoomEventFailed;
+         SocketApiManager.Instance.SocketLobbyService.OnStartLoadingLobby += DisableUI;
       }
+      
+      EnableUI();
    }
 
-   void OnDestroy()
+   void OnDisable()
    {
       hostStartButton.onClick.RemoveAllListeners();
       hostLeaveButton.onClick.RemoveAllListeners();
@@ -71,28 +74,25 @@ public class RoomFrameUIManager : MonoBehaviour
       if (HttpApiManager.Instance != null)
       {
          HttpApiManager.Instance.HttpRoomService.OnGetDetailsSuccess -= UpdateRoomUI;
-         
          HttpApiManager.Instance.HttpRoomService.OnLeaveSuccess -= OnLeaveRoomSuccess;
-         HttpApiManager.Instance.HttpRoomService.OnLeaveFailed -= OnLeaveRoomFailed;
-         HttpApiManager.Instance.HttpRoomService.OnStartFailed -= OnStartGameFailed;
          
-         HttpApiManager.Instance.HttpRoomService.OnCreateSuccess -= OnCreateOrJoinRoomSuccess;
-         HttpApiManager.Instance.HttpRoomService.OnJoinSuccess -= OnCreateOrJoinRoomSuccess;
+         HttpApiManager.Instance.HttpRoomService.OnGetDetailsFailed -= OnRoomEventFailed;
+         HttpApiManager.Instance.HttpRoomService.OnLeaveFailed -= OnRoomEventFailed;
+         HttpApiManager.Instance.HttpRoomService.OnStartFailed -= OnRoomEventFailed;
+         HttpApiManager.Instance.HttpRoomService.OnChangeHostFailed -= OnRoomEventFailed;
       }
       
       if (SocketApiManager.Instance != null)
       {
          SocketApiManager.Instance.SocketRoomService.OnRoomMessageReceivedSuccess -= ResetRoomUI;
-         SocketApiManager.Instance.SocketRoomService.OnRoomMessageReceivedFailed -= OnRoomReceivedFailed;
+         SocketApiManager.Instance.SocketRoomService.OnRoomMessageReceivedFailed -= OnRoomEventFailed;
+         SocketApiManager.Instance.SocketLobbyService.OnStartLoadingLobby -= DisableUI;
       }
-   }
-
-   void OnDisable()
-   {
+      
       hostSide.SetActive(false);
       playerSide.SetActive(false);
    }
-
+   
    private void UpdateRoomUI(HttpRoomResponse response)
    {
       string dataJson = JsonConvert.SerializeObject(response.Data);
@@ -102,12 +102,27 @@ public class RoomFrameUIManager : MonoBehaviour
       maxPlayersTitle.text = $"Max: {httpRoomResponse.MaxPlayers}";
       roomIDText.text = $"ID: {httpRoomResponse.Id}";
       
+      for (int i = hostGridContent.transform.childCount - 1; i >= 0; i--)
+      {
+         Transform child = hostGridContent.transform.GetChild(i);
+         DestroyImmediate(child.gameObject);
+      }
+      
+      for (int i = playerGridContent.transform.childCount - 1; i >= 0; i--)
+      {
+         Transform child = playerGridContent.transform.GetChild(i);
+         DestroyImmediate(child.gameObject);
+      }
+      
       List<HttpPlayerResponse> players = httpRoomResponse.Players;
       if (httpRoomResponse.Host.Id ==
-          PlayerInformationManager.Instance.PlayerAuthInformation.Id)
+          PlayerInformationManager.Instance.AuthInformationManager.PlayerAuthInformation.Id)
       {
+         playerSide?.SetActive(false);
          hostSide?.SetActive(true);
 
+         _playerCardButtons.Clear();
+         
          for (int i = hostGridContent.transform.childCount - 1; i >= 0; i--)
          {
             Transform child = hostGridContent.transform.GetChild(i);
@@ -126,20 +141,24 @@ public class RoomFrameUIManager : MonoBehaviour
             else
             {
                newPlayerCard.transform.Find("IsHostImage").GetComponent<Image>().sprite = transferIcon;
-               newPlayerCard.transform.Find("IsHostImage").GetComponent<Button>().onClick.AddListener(
-                  () =>
+               
+               Button playerCardButton = newPlayerCard.transform.Find("IsHostImage").GetComponent<Button>();
+               playerCardButton.onClick.AddListener(() =>
+               {
+                  HttpChangeHostRequest httpChangeHostRequest = new HttpChangeHostRequest()
                   {
-                     HttpChangeHostRequest httpChangeHostRequest = new HttpChangeHostRequest()
-                     {
-                        NewHostID = player.Id
-                     };
-                     HttpApiManager.Instance.HttpRoomService.ChangeHost(httpChangeHostRequest, httpRoomResponse.Id);
-                  });
+                     NewHostID = player.Id
+                  };
+                  HttpApiManager.Instance.HttpRoomService.ChangeHost(httpChangeHostRequest, httpRoomResponse.Id);
+               });
+               
+               _playerCardButtons.Add(playerCardButton);
             }
          }
       }
       else
       {
+         hostSide?.SetActive(false);
          playerSide?.SetActive(true);
          
          for (int i = playerGridContent.transform.childCount - 1; i >= 0; i--)
@@ -158,58 +177,68 @@ public class RoomFrameUIManager : MonoBehaviour
                newPlayerCard.transform.Find("IsHostImage").GetComponent<Image>().sprite = hostIcon;
             }
          }
+
+         _playerCardButtons.Clear();
       }
+      
+      EnableUI();
    }
 
    private void OnStartButtonClicked()
    {
+      DisableUI();
       HttpApiManager.Instance.HttpRoomService.StartGame(_roomID);
    }
 
    private void OnLeaveButtonClicked()
-   {
+   {      
+      DisableUI();
       HttpApiManager.Instance.HttpRoomService.LeaveRoom(_roomID);
    }
 
    private void OnLeaveRoomSuccess()
    {
+      DisableUI();
       _roomID = null;
+      
       mainFrame.SetActive(true);
       gameObject.SetActive(false);
    }
 
-   private void OnLeaveRoomFailed(string message)
+   private void ResetRoomUI(string roomID)
+   {
+      HttpApiManager.Instance.HttpRoomService.GetRoomDetails(roomID);
+      _roomID = roomID;
+   }
+
+   private void OnRoomEventFailed(string message)
    {
       notificationPopupCanvas.ShowPopUp(message);
-   }
-
-   private void OnStartGameFailed(string message)
-   {
-      notificationPopupCanvas.ShowPopUp(message);
-   }
-
-   private void OnRoomReceivedFailed(string message)
-   {
-      notificationPopupCanvas.ShowPopUp(message);
-   }
-
-   private void ResetRoomUI()
-   {
-      HttpApiManager.Instance.HttpRoomService.GetRoomDetails(_roomID);
-   }
-
-   private void OnGetRoomDetailsFailed(string message)
-   {
-      notificationPopupCanvas.ShowPopUp(message);
-   }
-
-   private void OnCreateOrJoinRoomSuccess(HttpRoomResponse response)
-   {
-      string dataJson = JsonConvert.SerializeObject(response.Data);
-      HttpRoomResponse room = JsonConvert.DeserializeObject<HttpRoomResponse>(dataJson);
       
-      _roomID = room.Id;
+      EnableUI();
+   }
+   
+   private void DisableUI()
+   {
+      hostStartButton.interactable = false;
+      hostLeaveButton.interactable = false;
+      playerLeaveButton.interactable = false;
       
-      ResetRoomUI();
+      foreach (Button button in _playerCardButtons)
+      {
+         button.interactable = false;
+      }
+   }
+
+   private void EnableUI()
+   {
+      hostStartButton.interactable = true;
+      hostLeaveButton.interactable = true;
+      playerLeaveButton.interactable = true;
+      
+      foreach (Button button in _playerCardButtons)
+      {
+         button.interactable = true;
+      }
    }
 }

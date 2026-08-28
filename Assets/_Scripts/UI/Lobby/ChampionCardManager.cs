@@ -9,6 +9,7 @@ public class ChampionCardManager : MonoBehaviour
      [SerializeField] private TMP_Text playerNameText;
      [SerializeField] private Image readyIcon;
      [SerializeField] private Sprite readySprite;
+     [SerializeField] private GameObject shadow;
      
      public void SetChampionData(ChampionData championData)
      { 
@@ -21,10 +22,9 @@ public class ChampionCardManager : MonoBehaviour
           playerNameText.text = playerName;
      }
 
-     public void SetMainPlayerName()
+     public void SetMainPlayerCard()
      {
-          playerNameText.fontSize = 40;
-          playerNameText.color = Color.white;
+          shadow.SetActive(true);
      }
 
      public void SetReady()

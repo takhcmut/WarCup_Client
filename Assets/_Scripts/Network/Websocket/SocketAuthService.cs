@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 
 public class SocketAuthService : MonoBehaviour
@@ -33,7 +31,7 @@ public class SocketAuthService : MonoBehaviour
         }
     }
 
-    public async Task ConnectAndSendSocketAuthRequest(string token, string roomID)
+    public async void ConnectAndSendSocketAuthRequest(string token, string roomID)
     {
         if (_socketApiManager == null)
         {
@@ -84,6 +82,7 @@ public class SocketAuthService : MonoBehaviour
 
             if (response == null)
             {
+                Debug.Log("Socket auth failed");
                 OnSocketAuthFailed?.Invoke("Invalid authentication response format.");
                 _socketApiManager.Disconnect();
                 return;
@@ -95,17 +94,14 @@ public class SocketAuthService : MonoBehaviour
             }
             else if (response.StatusCode == 6838)
             {
+                Debug.Log("Socket auth failed");
                 OnSocketAuthFailed?.Invoke(response.Message);
-                _socketApiManager.Disconnect();
-            }
-            else
-            {
-                OnSocketAuthFailed?.Invoke($"Response format is incorrect");
                 _socketApiManager.Disconnect();
             }
         }
         catch (Exception e)
         {
+            Debug.Log("Socket auth failed");
             OnSocketAuthFailed?.Invoke($"{e.Message}");
             _socketApiManager.Disconnect();
         }

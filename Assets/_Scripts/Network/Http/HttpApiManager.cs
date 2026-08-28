@@ -60,9 +60,9 @@ public class HttpApiManager : MonoBehaviour
             
             if (requiresAuth)
             {
-                if (PlayerInformationManager.Instance.HasJwt())
+                if (PlayerInformationManager.Instance.AuthInformationManager.HasJwt())
                 {
-                    webRequest.SetRequestHeader("Authorization", "Bearer " + PlayerInformationManager.Instance.PlayerAuthInformation.Token);
+                    webRequest.SetRequestHeader("Authorization", "Bearer " + PlayerInformationManager.Instance.AuthInformationManager.PlayerAuthInformation.Token);
                 }
                 else
                 {

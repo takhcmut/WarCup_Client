@@ -7,6 +7,6 @@ public class PlayerTagManager : MonoBehaviour
     
     void Start()
     {
-        playerName.text = PlayerInformationManager.Instance.PlayerAuthInformation.Username;
+        playerName.text = PlayerInformationManager.Instance.AuthInformationManager.PlayerAuthInformation.Username;
     }
 }

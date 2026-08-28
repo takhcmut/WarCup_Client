@@ -9,11 +9,12 @@ public class RegisterUIManager : MonoBehaviour
     [SerializeField] private TMP_InputField usernameInputField;
     [SerializeField] private TMP_InputField passwordInputField;
     [SerializeField] private Button registerButton;
+    [SerializeField] private Button loginButton;
     
     [Header("Popup")]
     [SerializeField] private PopupManager popupCanvas;
     
-    void Start()
+    void OnEnable()
     {
         registerButton.onClick.AddListener(OnRegisterButtonClicked);
 
@@ -22,6 +23,9 @@ public class RegisterUIManager : MonoBehaviour
             HttpApiManager.Instance.HttpAuthService.OnRegisterSuccess += OnRegisterAccountSuccess;
             HttpApiManager.Instance.HttpAuthService.OnRegisterFailed += OnRegisterAccountFailed;      
         }
+        
+        EnableUI();
+        RemoveInput();
     }
     
     void OnDestroy()
@@ -37,6 +41,8 @@ public class RegisterUIManager : MonoBehaviour
 
     void OnRegisterButtonClicked()
     {
+        DisableUI();
+        
         string username = usernameInputField.text;
         string password = passwordInputField.text;
 
@@ -47,22 +53,36 @@ public class RegisterUIManager : MonoBehaviour
         };
         
         HttpApiManager.Instance.HttpAuthService.Register(request);
+        
         RemoveInput();
     }
 
     void OnRegisterAccountSuccess(string message)
     {
         popupCanvas.ShowPopUp(message);
+        EnableUI();
     }
 
     void OnRegisterAccountFailed(string message)
     {
         popupCanvas.ShowPopUp(message);
+        EnableUI();
     }
 
     private void RemoveInput()
     {
-        usernameInputField.text = "";
         passwordInputField.text = "";
+    }
+    
+    private void DisableUI()
+    {
+        loginButton.interactable = false;
+        registerButton.interactable = false;
+    }
+
+    private void EnableUI()
+    {
+        loginButton.interactable = true;
+        registerButton.interactable = true;
     }
 }

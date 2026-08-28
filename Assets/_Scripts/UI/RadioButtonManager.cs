@@ -12,23 +12,55 @@ public class RadioButtonManager : MonoBehaviour
     
     public Toggle DefaultToggle => defaultToggle;
     
-    void Start()
+    void OnEnable()
     {
         _toggleGroup = GetComponent<ToggleGroup>();
-        
-        foreach (var toggle in _toggleGroup.GetComponentsInChildren<Toggle>())
-        {
-            toggle.onValueChanged.AddListener((isOn) => {
-                if (isOn)
-                {
-                    OnSelected?.Invoke(toggle.GetComponentInChildren<TMP_Text>().text);
-                }
-            });
-        }
     }
     
     public string GetValue()
     {
         return _toggleGroup.ActiveToggles().FirstOrDefault()?.GetComponentInChildren<TMP_Text>().text;
+    }
+
+    public void SetToggleEvent()
+    {
+        ClearToggleEvents();
+        
+        foreach (var toggle in _toggleGroup.GetComponentsInChildren<Toggle>())
+        {
+            toggle.isOn = false;
+            toggle.onValueChanged.AddListener((isOn) => {
+                if (isOn)
+                {
+                    OnSelected?.Invoke(toggle.GetComponentInChildren<TMP_Text>().text);
+                    UnlockToggle();
+                    toggle.interactable = false;
+                }
+            });
+        }
+    }
+    
+    public void ClearToggleEvents()
+    {
+        foreach (var toggle in _toggleGroup.GetComponentsInChildren<Toggle>())
+        {
+            toggle.onValueChanged.RemoveAllListeners();
+        }
+    }
+
+    public void LockToggle()
+    {
+        foreach (var toggle in _toggleGroup.GetComponentsInChildren<Toggle>())
+        {
+            toggle.interactable = false;
+        }
+    }
+    
+    public void UnlockToggle()
+    {
+        foreach (var toggle in _toggleGroup.GetComponentsInChildren<Toggle>())
+        {
+            toggle.interactable = true;
+        }
     }
 }

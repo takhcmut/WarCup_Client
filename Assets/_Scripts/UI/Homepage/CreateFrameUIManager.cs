@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -14,9 +15,6 @@ public class CreateFrameUIManager : MonoBehaviour
     [SerializeField] private TMP_InputField passwordInputField;
     [SerializeField] private Button confirmCreateRoomButton;
     
-    [Header("Visibility")]
-    [SerializeField] private Image visibilityImage;
-    
     [Header("Popup")]
     [SerializeField] private PopupManager notificationPopupCanvas;
     
@@ -26,39 +24,51 @@ public class CreateFrameUIManager : MonoBehaviour
     
     [Header("Room frame navigate")]
     [SerializeField] private RoomFrameUIManager roomFrameUI;
-    
-    void Start()
+
+    void OnEnable()
     {
         confirmCreateRoomButton.onClick.AddListener(OnConfirmCreateRoomClicked);
         backButton.onClick.AddListener(OnBackButtonClicked);
 
         if (HttpApiManager.Instance != null)
         {
-            SocketApiManager.Instance.SocketAuthService.OnSocketAuthSuccess += OnCreateRoomSuccess;
-            SocketApiManager.Instance.SocketAuthService.OnSocketAuthFailed += OnSocketAuthFailed;
-            HttpApiManager.Instance.HttpRoomService.OnCreateFailed += OnCreateHttpRoomFailed;   
+            HttpApiManager.Instance.HttpRoomService.OnCreateFailed += OnCreateRoomFailed;   
         }
+
+        if (SocketApiManager.Instance != null)
+        {
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthSuccess += OnCreateRoomSuccess;
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthFailed += OnCreateRoomFailed;
+        }
+        
+        EnableUI();
+        RemoveInput();
     }
     
-    void OnDestroy()
+    void OnDisable()
     {
         confirmCreateRoomButton.onClick.RemoveAllListeners();
         backButton.onClick.RemoveAllListeners();
         
         if (HttpApiManager.Instance != null)
         {
+            HttpApiManager.Instance.HttpRoomService.OnCreateFailed -= OnCreateRoomFailed;   
+        }
+
+        if (SocketApiManager.Instance != null)
+        {
             SocketApiManager.Instance.SocketAuthService.OnSocketAuthSuccess -= OnCreateRoomSuccess;
-            SocketApiManager.Instance.SocketAuthService.OnSocketAuthFailed -= OnSocketAuthFailed;
-            HttpApiManager.Instance.HttpRoomService.OnCreateFailed -= OnCreateHttpRoomFailed;   
+            SocketApiManager.Instance.SocketAuthService.OnSocketAuthFailed -= OnCreateRoomFailed;   
         }
     }
-    
+
     private void OnConfirmCreateRoomClicked()
     {
+        DisableUI();
+        
         string roomName = roomNameInputField.text;
         string amount = amountOption.GetComponent<RadioButtonManager>().GetValue();
         string password = passwordInputField.text;
-        bool isVisible = visibilityImage.gameObject.GetComponent<RoomVisibilityManager>().IsVisible;
 
         HttpCreateRoomRequest httpCreateRoomRequest = new HttpCreateRoomRequest()
         {
@@ -70,24 +80,16 @@ public class CreateFrameUIManager : MonoBehaviour
         {
             httpCreateRoomRequest.Password = password;
         }
-        
-        if (!isVisible)
-        {
-            httpCreateRoomRequest.RoomVisibility =  RoomVisibility.HIDDEN;
-        }
 
         HttpApiManager.Instance.HttpRoomService.CreateRoom(httpCreateRoomRequest);
         RemoveInput();
     }
     
-    private void OnCreateHttpRoomFailed(string message)
+    private void OnCreateRoomFailed(string message)
     {
         notificationPopupCanvas.ShowPopUp(message);
-    }
-
-    private void OnSocketAuthFailed(string message)
-    {
-        notificationPopupCanvas.ShowPopUp(message);
+        
+        EnableUI();
     }
     
     private void RemoveInput()
@@ -99,13 +101,29 @@ public class CreateFrameUIManager : MonoBehaviour
 
     private void OnBackButtonClicked()
     {
+        DisableUI();
+        
         mainFrame.SetActive(true);
         gameObject.SetActive(false);
     }
 
     private void OnCreateRoomSuccess()
     {
+        DisableUI();
+        
         roomFrameUI.gameObject.SetActive(true);
         gameObject.SetActive(false);
+    }
+    
+    private void DisableUI()
+    {
+        confirmCreateRoomButton.interactable = false;
+        backButton.interactable = false;
+    }
+
+    private void EnableUI()
+    {
+        confirmCreateRoomButton.interactable = true;
+        backButton.interactable = true;
     }
 }

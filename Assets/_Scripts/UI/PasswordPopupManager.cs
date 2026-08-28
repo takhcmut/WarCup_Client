@@ -10,9 +10,12 @@ public class PasswordPopupManager : MonoBehaviour
     [SerializeField] private Button backButton;
     
     public event Action<string> OnJoinButtonPressed;
+    public event Action OnBackPressed;
     
     void OnEnable()
     {
+        EnableUI();
+        
         joinButton.onClick.AddListener(JoinButtonClick);
         backButton.onClick.AddListener(HidePopUp);
     }
@@ -26,10 +29,27 @@ public class PasswordPopupManager : MonoBehaviour
     private void JoinButtonClick()
     {
         OnJoinButtonPressed?.Invoke(passwordInputField.text);
+        DisableUI();
+        
+        Destroy(gameObject);
     }
     
-    public void HidePopUp()
+    private void HidePopUp()
     {
-        gameObject.SetActive(false);
+        DisableUI();
+        OnBackPressed?.Invoke();
+        Destroy(gameObject);
+    }
+    
+    private void DisableUI()
+    {
+        joinButton.interactable = false;
+        backButton.interactable = false;
+    }
+
+    private void EnableUI()
+    {
+        joinButton.interactable = true;
+        backButton.interactable = true;
     }
 }
