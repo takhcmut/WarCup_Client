@@ -5,6 +5,5 @@ using Newtonsoft.Json.Converters;
 public enum RoomVisibility
 {
     PUBLIC,
-    LOCKED,
-    HIDDEN
+    LOCKED
 }
