@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6925100312253699540
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7327091636376544998}
+  - component: {fileID: 8784318958986853329}
+  m_Layer: 0
+  m_Name: PrefabLoader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7327091636376544998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6925100312253699540}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8784318958986853329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6925100312253699540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45ba3257a4b506049a524694a6a6367c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  championPrefabs:
+  - {fileID: 11400000, guid: 1456c654c88fced49ae3ce9fee3fbed1, type: 2}
+  - {fileID: 11400000, guid: 2d1c8d7c2cd4a164c89464a292f80e61, type: 2}
+  - {fileID: 11400000, guid: 6fb71495387df844d8ac3bcbc23c6573, type: 2}
+  - {fileID: 11400000, guid: 908c871a744a7a948acf1f0be0e88886, type: 2}
+  - {fileID: 11400000, guid: 71487312d40eaa740b394799b2b0de45, type: 2}
+  - {fileID: 11400000, guid: 487cf5f26eb159a439a8ec58387f887c, type: 2}
+  - {fileID: 11400000, guid: 347ae0a6032e7df42b4b7778dea1eaec, type: 2}
+  - {fileID: 11400000, guid: 86a5bc25a8637174b8cbab4c017ce8b9, type: 2}
+  - {fileID: 11400000, guid: d1e1c72ff5593744bafac0e737af9f8d, type: 2}
+  - {fileID: 11400000, guid: 19184a88ddaacc545b05e2cf23810b62, type: 2}
+  - {fileID: 11400000, guid: 08d41400d3b74a9458dfa9c5d71978ee, type: 2}
+  - {fileID: 11400000, guid: 56d36c8a7b0784d409f59b953f892098, type: 2}
+  - {fileID: 11400000, guid: c2cb1f55061731840ab0c424cfe7ef45, type: 2}
+  - {fileID: 11400000, guid: d01c47a0e5028554db297112e75715e5, type: 2}
+  - {fileID: 11400000, guid: e5af7db53baf852498cdc474bf6bd8a3, type: 2}
+  - {fileID: 11400000, guid: 0d719556077b62f4bbec7bbd706195dc, type: 2}
+  minionPrefabs:
+  - {fileID: 11400000, guid: f549fdcb1f3898d409ef3d08d173ea18, type: 2}
+  - {fileID: 11400000, guid: 8c2900e7cfff3c7439a03f1d66ea2a1a, type: 2}
+  - {fileID: 11400000, guid: 4cc9199a5c4b7074e8229f196077d403, type: 2}
+  - {fileID: 11400000, guid: a8b0700a9c4655b408ca1afdde856051, type: 2}
+  - {fileID: 11400000, guid: baea666d5f5a61647be47a39ff871900, type: 2}
+  - {fileID: 11400000, guid: 7c3ab877837258f45a8cbd25d47c5b66, type: 2}
+  - {fileID: 11400000, guid: da46875831b825e48b6d8809f36e1f47, type: 2}
+  - {fileID: 11400000, guid: 67a1b3ff0ff6146478bbb7f631219af2, type: 2}
+  - {fileID: 11400000, guid: 3dbd1ed0aac8bc34ab7f5ae5759b08b7, type: 2}
+  - {fileID: 11400000, guid: a7dc513234235444a84ea6b16661730a, type: 2}
+  - {fileID: 11400000, guid: 0d4f1421e191e644c8b2b1473351e051, type: 2}
+  - {fileID: 11400000, guid: 770183bd42a2e6b4da4502d3759fbfcb, type: 2}
+  - {fileID: 11400000, guid: 173ec1d46ae72394a8d1a70e332f4fa1, type: 2}
+  - {fileID: 11400000, guid: f2c31388acace704abb952ff000e8473, type: 2}
+  - {fileID: 11400000, guid: bae31f1824124054684969167fe424f1, type: 2}
+  - {fileID: 11400000, guid: a6896e442595e0d48b3d12c7e03f031f, type: 2}
+  buildingPrefabs:
+  - {fileID: 11400000, guid: b8b404a920e2710458a547bfa2b7ccaa, type: 2}
+  - {fileID: 11400000, guid: 8bfd72cd2c6095b4c9254df632c5d45f, type: 2}
+  - {fileID: 11400000, guid: 71813140c7b8957418f0c7cf0fea5476, type: 2}
+  - {fileID: 11400000, guid: 2604070deaa559c4dba6bcefd9d5bb62, type: 2}
+  burgPrefabs:
+  - {fileID: 11400000, guid: 8c3b643604ad240418ceb68e4f0adbcc, type: 2}
+  - {fileID: 11400000, guid: 02156b67d57c4d548ac785629c6ffcc6, type: 2}
+  - {fileID: 11400000, guid: c45f2f47f0606984ab839bfa067ce4e3, type: 2}
+  - {fileID: 11400000, guid: ef55363ca3ad00746b43fd7ff9f896c4, type: 2}
+  resourcePrefabs:
+  - {fileID: 332771524925855361, guid: 307c07c0d73a7f04aabc878c22a57fd7, type: 3}
+  - {fileID: 3373182748699587542, guid: 0cecbac33ebdd334094f905ae631361f, type: 3}
